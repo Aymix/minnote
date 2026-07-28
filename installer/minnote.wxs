@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  MinNote Windows installer (MSI), built with the WiX Toolset v6+.
+  Build from the project root:
+    wix build installer/minnote.wxs -o minnote-<version>-x64.msi
+  Harvests the full Flutter release output (exe + DLLs + data/) and installs
+  Start-menu + desktop shortcuts using the app icon.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="MinNote"
+           Manufacturer="Amine Hmida"
+           Version="1.0.0.0"
+           UpgradeCode="FDC131B2-0069-44E8-8814-484DA33C843D"
+           Scope="perMachine">
+
+    <SummaryInformation Description="MinNote — a minimalistic, local-first notes app" />
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of MinNote is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <!-- Add/Remove Programs metadata -->
+    <Icon Id="AppIcon.ico" SourceFile="windows/runner/resources/app_icon.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
+
+    <!-- Install location: C:\Program Files\MinNote -->
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="MinNote" />
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="AppShortcutFolder" Name="MinNote" />
+    </StandardDirectory>
+    <StandardDirectory Id="DesktopFolder" />
+
+    <!-- All release binaries + data/, harvested at build time -->
+    <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
+      <Files Include="../build/windows/x64/runner/Release/**" />
+    </ComponentGroup>
+
+    <!-- Start-menu shortcut -->
+    <Component Id="StartMenuShortcut" Directory="AppShortcutFolder">
+      <Shortcut Id="StartMenuShortcut"
+                Name="MinNote"
+                Description="A minimalistic, local-first notes app"
+                Target="[INSTALLFOLDER]minnote.exe"
+                WorkingDirectory="INSTALLFOLDER"
+                Icon="AppIcon.ico" />
+      <RemoveFolder Id="RemoveAppShortcutFolder" On="uninstall" />
+      <RegistryValue Root="HKCU" Key="Software\MinNote" Name="startmenu"
+                     Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+
+    <!-- Desktop shortcut (the desktop icon) -->
+    <Component Id="DesktopShortcut" Directory="DesktopFolder">
+      <Shortcut Id="DesktopShortcut"
+                Name="MinNote"
+                Description="A minimalistic, local-first notes app"
+                Target="[INSTALLFOLDER]minnote.exe"
+                WorkingDirectory="INSTALLFOLDER"
+                Icon="AppIcon.ico" />
+      <RegistryValue Root="HKCU" Key="Software\MinNote" Name="desktop"
+                     Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+
+    <Feature Id="Main" Title="MinNote" Level="1">
+      <ComponentGroupRef Id="AppFiles" />
+      <ComponentRef Id="StartMenuShortcut" />
+      <ComponentRef Id="DesktopShortcut" />
+    </Feature>
+  </Package>
+</Wix>
